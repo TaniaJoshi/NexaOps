@@ -31,9 +31,123 @@ function StatCard({ title, value }) {
   )
 }
 
-// Component 3: Main App
+// Component 3: TicketForm
+function TicketForm({ onAddTicket }) {
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [priority, setPriority] = useState('Medium')
+
+  function handleSubmit(event) {
+    event.preventDefault()
+
+    const newTicket = {
+      id: Date.now(),
+      title: title,
+      description: description,
+      priority: priority,
+      status: 'Open'
+    }
+
+    onAddTicket(newTicket)
+
+    setTitle('')
+    setDescription('')
+    setPriority('Medium')
+  }
+
+  return (
+    <section className="ticket-form">
+      <h2>Submit a Support Ticket</h2>
+
+      <form onSubmit={handleSubmit}>
+        <label>Ticket Title</label>
+        <input
+          type="text"
+          placeholder="e.g. Laptop not working"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          required
+        />
+
+        <label>Description</label>
+        <textarea
+          placeholder="Describe your issue..."
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          required
+        />
+
+        <label>Priority</label>
+        <select
+          value={priority}
+          onChange={(event) => setPriority(event.target.value)}
+        >
+          <option value="Low">Low</option>
+          <option value="Medium">Medium</option>
+          <option value="High">High</option>
+        </select>
+
+        <button type="submit">Submit Ticket</button>
+      </form>
+    </section>
+  )
+}
+
+// Component 4: TicketList
+function TicketList({ tickets }) {
+  return (
+    <section className="tickets">
+      <h2>Recent Tickets</h2>
+
+      {tickets.length === 0 ? (
+        <p>No tickets submitted yet.</p>
+      ) : (
+        tickets.map((ticket) => (
+          <div className="ticket-item" key={ticket.id}>
+            <div>
+              <h3>{ticket.title}</h3>
+              <p>{ticket.description}</p>
+              <small>Ticket #{ticket.id}</small>
+            </div>
+
+            <div>
+              <span className="priority">{ticket.priority}</span>
+              <span className="status">{ticket.status}</span>
+            </div>
+          </div>
+        ))
+      )}
+    </section>
+  )
+}
+
+// Component 5: Main App
 function App() {
-  const [openTickets, setOpenTickets] = useState(24)
+  const [tickets, setTickets] = useState([])
+
+  function addTicket(newTicket) {
+    setTickets((previousTickets) => [
+      newTicket,
+      ...previousTickets
+    ])
+  }
+
+  const openTickets = tickets.filter(
+    (ticket) => ticket.status === 'Open'
+  ).length
+
+  const inProgressTickets = tickets.filter(
+    (ticket) => ticket.status === 'In Progress'
+  ).length
+
+  const resolvedTickets = tickets.filter(
+    (ticket) => ticket.status === 'Resolved'
+  ).length
+
+  const highPriorityTickets = tickets.filter(
+    (ticket) => ticket.priority === 'High'
+  ).length
+
   return (
     <div className="app">
       <Sidebar />
@@ -48,19 +162,14 @@ function App() {
 
         <section className="stats">
           <StatCard title="Open Tickets" value={openTickets} />
-          <StatCard title="In Progress" value="8" />
-          <StatCard title="Resolved" value="156" />
-          <StatCard title="High Priority" value="5" />
+          <StatCard title="In Progress" value={inProgressTickets} />
+          <StatCard title="Resolved" value={resolvedTickets} />
+          <StatCard title="High Priority" value={highPriorityTickets} />
         </section>
-        <button onClick={() => setOpenTickets(openTickets+1)}>
-          Create Demo Ticket
-        </button>
-        <section className="tickets">
-          <h2>Recent Tickets</h2>
-          <p>Unable to access company email</p>
-          <p>Office printer not working</p>
-          <p>Laptop running slowly</p>
-        </section>
+
+        <TicketForm onAddTicket={addTicket} />
+
+        <TicketList tickets={tickets} />
       </main>
     </div>
   )
