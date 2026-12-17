@@ -5,7 +5,7 @@
 NexaOps is a full-stack IT Service Desk Platform that helps companies manage employee IT support requests.
 
 ## Problem
-Companies need an organized way to track IT issues, assign technicians 180234118+TaniaJoshi@users.noreply.github.comand monitor resolution progress.
+Companies need an organized way to track IT issues, assign technicians and monitor resolution progress.
 
 ## Features
 - User registration and login
